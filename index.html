@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Candle Calculator</title>
+    <meta
+      name="description"
+      content="Quick percentage, candle Fibonacci position, and Fibonacci pivot level calculators."
+    />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%232563eb'/%3E%3Cpath d='M9 22V14M16 24V8M23 20v-5' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('cc-theme');
+          var dark =
+            stored === 'dark' ||
+            (stored !== 'light' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+
+  <body class="min-h-screen">
+    <div class="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      <header class="mb-6 flex items-start justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <span
+            class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded bg-blue-600 text-white shadow-sm dark:bg-blue-500"
+          >
+            <svg
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l5-5 4 4 8-8" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 8h4v4" />
+            </svg>
+          </span>
+          <div>
+            <h1 class="text-xl font-bold tracking-tight sm:text-2xl">Candle Calculator</h1>
+            <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+              Percentages, fib position and pivot levels — instantly.
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="theme-toggle"
+          type="button"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-100"
+          aria-label="Toggle dark mode"
+        >
+          <svg
+            class="h-4 w-4 dark:hidden"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"
+            />
+          </svg>
+          <svg
+            class="hidden h-4 w-4 dark:block"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              stroke-linecap="round"
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+            />
+          </svg>
+        </button>
+      </header>
+
+      <nav
+        class="mb-4 grid grid-cols-3 gap-1 rounded border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        role="tablist"
+        aria-label="Calculators"
+      >
+        <button
+          id="tab-percent"
+          class="tab-btn"
+          data-tab="percent"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-percent"
+        >
+          Percentages
+        </button>
+        <button
+          id="tab-fib"
+          class="tab-btn"
+          data-tab="fib"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-fib"
+        >
+          Fib Position
+        </button>
+        <button
+          id="tab-pivots"
+          class="tab-btn"
+          data-tab="pivots"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-pivots"
+        >
+          Pivots
+        </button>
+      </nav>
+
+      <main>
+        <!-- ================= TASK 1: PERCENTAGES ================= -->
+        <section
+          id="panel-percent"
+          role="tabpanel"
+          aria-labelledby="tab-percent"
+          class="space-y-3"
+        >
+          <div class="card">
+            <h2 class="text-base font-bold sm:text-lg">Percentage calculator</h2>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              Find the move in price or the percentage from a base LTP.
+            </p>
+
+            <div class="mt-5 space-y-4">
+              <div>
+                <label for="t1-base" class="label">Base price (B)</label>
+                <input
+                  id="t1-base"
+                  class="input"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  min="0"
+                  placeholder="e.g. 24000"
+                />
+              </div>
+
+              <div>
+                <span class="label">Range input</span>
+                <div class="seg" data-segmented="t1-range">
+                  <button type="button" class="seg-btn" data-value="direct" aria-pressed="true">
+                    Direct R
+                  </button>
+                  <button type="button" class="seg-btn" data-value="hl" aria-pressed="false">
+                    High / Low
+                  </button>
+                </div>
+              </div>
+
+              <div id="t1-direct" class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="t1-p" class="label">Percentage (P)</label>
+                  <input
+                    id="t1-p"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="e.g. 2"
+                  />
+                </div>
+                <div>
+                  <label for="t1-r" class="label">Range (R)</label>
+                  <input
+                    id="t1-r"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="e.g. 480"
+                  />
+                </div>
+              </div>
+
+              <div id="t1-hl" class="hidden grid grid-cols-2 gap-3">
+                <div>
+                  <label for="t1-h" class="label">High</label>
+                  <input
+                    id="t1-h"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="e.g. 24240"
+                  />
+                </div>
+                <div>
+                  <label for="t1-l" class="label">Low</label>
+                  <input
+                    id="t1-l"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="e.g. 23760"
+                  />
+                </div>
+              </div>
+
+              <p
+                id="t1-error"
+                class="hidden text-xs font-medium text-red-600 dark:text-red-400"
+                role="alert"
+              ></p>
+
+              <div id="t1-results" class="hidden" aria-live="polite">
+                <div id="t1-chips" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+                <p class="mt-3 text-[11px] text-slate-400 dark:text-slate-500">
+                  Click any result to copy it.
+                </p>
+              </div>
+
+              <div
+                id="t1-empty"
+                class="rounded border border-dashed border-slate-200 px-4 py-7 text-center text-sm text-slate-400 dark:border-slate-700 dark:text-slate-500"
+              >
+                Enter B and either P or R to calculate.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TASK 2: CANDLE FIB POSITION ================= -->
+        <section
+          id="panel-fib"
+          role="tabpanel"
+          aria-labelledby="tab-fib"
+          class="hidden space-y-3"
+        >
+          <div class="card">
+            <h2 class="text-base font-bold sm:text-lg">Candle fib position</h2>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              See where the close sits on the Fibonacci ladder — and which zone it is in.
+            </p>
+
+            <div class="mt-5 space-y-4">
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <span class="label">Candles</span>
+                  <div class="seg" data-segmented="t2-mode">
+                    <button type="button" class="seg-btn" data-value="single" aria-pressed="true">
+                      Single candle
+                    </button>
+                    <button type="button" class="seg-btn" data-value="two" aria-pressed="false">
+                      Two candles
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <span class="label">Direction</span>
+                  <div class="seg" data-segmented="t2-direction">
+                    <button type="button" class="seg-btn" data-value="auto" aria-pressed="true">
+                      Auto
+                    </button>
+                    <button type="button" class="seg-btn" data-value="bull" aria-pressed="false">
+                      Bullish
+                    </button>
+                    <button type="button" class="seg-btn" data-value="bear" aria-pressed="false">
+                      Bearish
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="t2-single" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div>
+                  <label for="t2-o" class="label">Open</label>
+                  <input
+                    id="t2-o"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="O"
+                  />
+                </div>
+                <div>
+                  <label for="t2-h" class="label">High</label>
+                  <input
+                    id="t2-h"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="H"
+                  />
+                </div>
+                <div>
+                  <label for="t2-l" class="label">Low</label>
+                  <input
+                    id="t2-l"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="L"
+                  />
+                </div>
+                <div>
+                  <label for="t2-c" class="label">Close</label>
+                  <input
+                    id="t2-c"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="C"
+                  />
+                </div>
+              </div>
+
+              <div id="t2-two" class="hidden space-y-4">
+                <div class="rounded border border-slate-200 p-3 dark:border-slate-800">
+                  <h3 class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Previous candle
+                  </h3>
+                  <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div>
+                      <label for="t2-o1" class="label">Open</label>
+                      <input id="t2-o1" class="input" type="number" inputmode="decimal" step="any" min="0" placeholder="O1" />
+                    </div>
+                    <div>
+                      <label for="t2-h1" class="label">High</label>
+                      <input id="t2-h1" class="input" type="number" inputmode="decimal" step="any" min="0" placeholder="H1" />
+                    </div>
+                    <div>
+                      <label for="t2-l1" class="label">Low</label>
+                      <input id="t2-l1" class="input" type="number" inputmode="decimal" step="any" min="0" placeholder="L1" />
+                    </div>
+                    <div>
+                      <label for="t2-c1" class="label">Close</label>
+                      <input id="t2-c1" class="input" type="number" inputmode="decimal" step="any" min="0" placeholder="C1" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded border border-slate-200 p-3 dark:border-slate-800">
+                  <h3 class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Next candle
+                  </h3>
+                  <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div>
+                      <label for="t2-o2" class="label">Open</label>
+                      <input id="t2-o2" class="input" type="number" inputmode="decimal" step="any" min="0" placeholder="O2" />
+                    </div>
+                    <div>
+                      <label for="t2-h2" class="label">High</label>
+                      <input id="t2-h2" class="input" type="number" inputmode="decimal" step="any" min="0" placeholder="H2" />
+                    </div>
+                    <div>
+                      <label for="t2-l2" class="label">Low</label>
+                      <input id="t2-l2" class="input" type="number" inputmode="decimal" step="any" min="0" placeholder="L2" />
+                    </div>
+                    <div>
+                      <label for="t2-c2" class="label">Close</label>
+                      <input id="t2-c2" class="input" type="number" inputmode="decimal" step="any" min="0" placeholder="C2" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="t2-target" class="label">
+                    Target price
+                    <span class="font-normal normal-case tracking-normal text-slate-400">(optional)</span>
+                  </label>
+                  <input
+                    id="t2-target"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="Defaults to next close"
+                  />
+                  <p class="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
+                    Leave blank to use the next candle's close. Type any price to test extensions.
+                  </p>
+                </div>
+              </div>
+
+              <p
+                id="t2-error"
+                class="hidden text-xs font-medium text-red-600 dark:text-red-400"
+                role="alert"
+              ></p>
+
+              <div id="t2-results" class="hidden space-y-3" aria-live="polite">
+                <div id="t2-summary"></div>
+                <div id="t2-stats" class="grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
+                <div id="t2-zone"></div>
+
+                <div class="overflow-hidden rounded border border-slate-200 dark:border-slate-800">
+                  <div
+                    class="grid grid-cols-[1fr_1fr_1fr] bg-slate-50 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:bg-slate-800/60 dark:text-slate-400"
+                  >
+                    <span>Level</span>
+                    <span class="text-right">Price</span>
+                    <span class="text-right">Δ target</span>
+                  </div>
+                  <div id="t2-ladder"></div>
+                </div>
+              </div>
+
+              <div
+                id="t2-empty"
+                class="rounded border border-dashed border-slate-200 px-4 py-7 text-center text-sm text-slate-400 dark:border-slate-700 dark:text-slate-500"
+              >
+                Enter the candle's open, high, low and close.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TASK 3: FIBONACCI PIVOTS ================= -->
+        <section
+          id="panel-pivots"
+          role="tabpanel"
+          aria-labelledby="tab-pivots"
+          class="hidden space-y-3"
+        >
+          <div class="card">
+            <h2 class="text-base font-bold sm:text-lg">Fibonacci pivot levels</h2>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              Pivot plus up to five Fibonacci resistance and support levels.
+            </p>
+
+            <div class="mt-5 space-y-4">
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label for="t3-h" class="label">High</label>
+                  <input
+                    id="t3-h"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="H"
+                  />
+                </div>
+                <div>
+                  <label for="t3-l" class="label">Low</label>
+                  <input
+                    id="t3-l"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="L"
+                  />
+                </div>
+                <div>
+                  <label for="t3-c" class="label">Close</label>
+                  <input
+                    id="t3-c"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    placeholder="C"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <span class="label">Levels to show</span>
+                <div class="seg" data-segmented="t3-levels">
+                  <button type="button" class="seg-btn" data-value="1" aria-pressed="false">1</button>
+                  <button type="button" class="seg-btn" data-value="2" aria-pressed="false">2</button>
+                  <button type="button" class="seg-btn" data-value="3" aria-pressed="false">3</button>
+                  <button type="button" class="seg-btn" data-value="4" aria-pressed="false">4</button>
+                  <button type="button" class="seg-btn" data-value="5" aria-pressed="true">5</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="t3-current" class="label">
+                  Current price
+                  <span class="font-normal normal-case tracking-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  id="t3-current"
+                  class="input"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  min="0"
+                  placeholder="e.g. 24150"
+                />
+              </div>
+
+              <p
+                id="t3-error"
+                class="hidden text-xs font-medium text-red-600 dark:text-red-400"
+                role="alert"
+              ></p>
+
+              <div id="t3-results" class="hidden space-y-3" aria-live="polite">
+                <div id="t3-stats" class="grid grid-cols-2 gap-2"></div>
+                <div id="t3-nearest" class="hidden"></div>
+
+                <div class="overflow-hidden rounded border border-slate-200 dark:border-slate-800">
+                  <div
+                    class="grid grid-cols-[1fr_1fr_1fr] bg-slate-50 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:bg-slate-800/60 dark:text-slate-400"
+                  >
+                    <span>Level / ratio</span>
+                    <span class="text-right text-emerald-600 dark:text-emerald-400">Support</span>
+                    <span class="text-right text-rose-600 dark:text-rose-400">Resistance</span>
+                  </div>
+                  <div id="t3-table"></div>
+                </div>
+              </div>
+
+              <div
+                id="t3-empty"
+                class="rounded border border-dashed border-slate-200 px-4 py-7 text-center text-sm text-slate-400 dark:border-slate-700 dark:text-slate-500"
+              >
+                Enter high, low and close to see pivot levels.
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="mt-6 pb-2 text-center text-[11px] text-slate-400 dark:text-slate-600">
+        Calculations run locally. Your inputs are never sent anywhere.
+      </footer>
+    </div>
+
+    <div
+      id="toast"
+      class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-2 rounded bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-200 dark:bg-white dark:text-slate-900"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <script src="assets/app.js"></script>
+  </body>
+</html>
